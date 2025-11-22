@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use server";
 
 import axios from "axios";
@@ -21,11 +20,6 @@ export const loginAction = async (data: LoginFormSchema) => {
       {
         username: data.username,
         password: data.password,
-      },
-      {
-        headers: {
-          "Content-Type": "application/json",
-        },
       }
     );
 
@@ -33,23 +27,26 @@ export const loginAction = async (data: LoginFormSchema) => {
 
     const cookieStore = await cookies();
 
-    cookieStore.set("access_token", access, {
+    // ACCESS TOKEN — 5 minutos
+    cookieStore.set("token", access, {
       httpOnly: true,
-      secure: true,
+      secure: process.env.NODE_ENV === "production", // ⚠ IMPORTANTE NO DEV
       sameSite: "lax",
       path: "/",
-      maxAge: 60 * 5, // 5 minutos
+      maxAge: 60 * 5,
     });
 
-    cookieStore.set("refresh_token", refresh, {
+    // REFRESH TOKEN — 15 minutos
+    cookieStore.set("refresh", refresh, {
       httpOnly: true,
-      secure: true,
+      secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
       path: "/",
-      maxAge: 60 * 15, // 15 minutos
+      maxAge: 60 * 15,
     });
 
     return { success: true };
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } catch (err: any) {
     console.error("Erro no login:", err);
 
